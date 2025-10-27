@@ -8,6 +8,7 @@ import PaginationControls from "../components/tasks/PaginationControls";
 import AddTaskModal from "../components/tasks/AddTaskModal";
 import TaskDetailModal from "../components/tasks/TaskDetailModal";
 import TaskEditModal from "../components/tasks/TaskEditModal";
+import SearchBar from "../components/tasks/SearchBar";
 import { TasksData } from "../../hooks/types/tasks";
 
 const queryClient = new QueryClient();
@@ -22,12 +23,18 @@ export default function TasksPageClientWrapper() {
 
 function TasksPage() {
   const [page, setPage] = useState<number>(1);
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [viewModalTaskId, setViewModalTaskId] = useState<number | null>(null);
   const [editModalTaskId, setEditModalTaskId] = useState<number | null>(null);
-  const { data, isLoading, isError, error, isFetching } = useTasks(page);
+  const { data, isLoading, isError, error, isFetching } = useTasks(page, searchQuery);
   
 
   const tasksData: TasksData | undefined = data;
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    setPage(1); // Reset to first page when searching
+  };
 
   return (
     <>
@@ -35,7 +42,7 @@ function TasksPage() {
         {/* Header */}
         <header className="border-b border-[var(--color-border)] sticky top-0 z-20 bg-[var(--card)]/80 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-4">
               <div>
                 <h1 className="text-4xl font-bold bg-gradient-to-r from-accent to-accent-hover bg-clip-text text-transparent">
                   Tasks
@@ -48,6 +55,20 @@ function TasksPage() {
                 <div className="flex items-center gap-2 text-sm text-[var(--color-muted)]">
                   <div className="w-2 h-2 bg-accent rounded-full animate-pulse"></div>
                   Refreshing...
+                </div>
+              )}
+            </div>
+            
+            {/* Search Bar */}
+            <div className="flex items-center justify-between">
+              <SearchBar 
+                onSearch={handleSearch}
+                placeholder="Search tasks by title, description, or status..."
+                initialValue={searchQuery}
+              />
+              {searchQuery && (
+                <div className="ml-4 text-sm text-[var(--color-muted)]">
+                  {tasksData ? `${tasksData.meta.total} result${tasksData.meta.total !== 1 ? 's' : ''}` : ''}
                 </div>
               )}
             </div>
@@ -79,10 +100,15 @@ function TasksPage() {
           {tasksData && tasksData.tasks.length === 0 && !isLoading && (
             <div className="text-center py-20">
               <div className="inline-block">
-                <div className="text-6xl mb-4">📭</div>
-                <p className="text-lg text-[var(--color-muted)] mb-6">No tasks found</p>
+                <div className="text-6xl mb-4">{searchQuery ? "🔍" : "📭"}</div>
+                <p className="text-lg text-[var(--color-muted)] mb-6">
+                  {searchQuery ? `No tasks found for "${searchQuery}"` : "No tasks found"}
+                </p>
                 <p className="text-sm text-[var(--color-muted)] max-w-sm">
-                  Get started by creating your first task using the floating action button
+                  {searchQuery 
+                    ? "Try adjusting your search terms or create a new task"
+                    : "Get started by creating your first task using the floating action button"
+                  }
                 </p>
               </div>
             </div>
