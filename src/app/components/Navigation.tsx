@@ -1,12 +1,21 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, CheckSquare, Calendar, BarChart3 } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
 
 export default function Navigation() {
   const pathname = usePathname();
+  const { isAuthenticated, isCheckingAuth } = useAuthStore();
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Ensure component is mounted on client before checking auth
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const isActive = (path: string) => pathname === path;
 
@@ -16,6 +25,11 @@ export default function Navigation() {
     { href: "/calendar", label: "Calendar", icon: Calendar },
     { href: "/statistics", label: "Statistics", icon: BarChart3 },
   ];
+
+  // Don't render navigation if not authenticated
+  if (!isMounted || isCheckingAuth || !isAuthenticated) {
+    return null;
+  }
 
   return (
     <nav className="bg-[var(--card)] border-b border-[var(--color-border)]">

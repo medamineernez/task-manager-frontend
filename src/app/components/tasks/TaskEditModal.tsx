@@ -5,6 +5,7 @@ import { Task } from "@/hooks/types/tasks";
 import { apiGetTaskDetail } from "@/lib/tasksApi";
 import { useUpdateTask } from "@/hooks/useUpdateTask";
 import { useAssignTask } from "@/hooks/useAssignTask";
+import { useUsers } from "@/hooks/useUsers";
 import { Loader, UserPlus, X, Pencil } from "lucide-react";
 
 type Props = {
@@ -13,12 +14,13 @@ type Props = {
   onClose: () => void;
 };
 
-const AVAILABLE_USERS = [
-  { id: 1, name: "Ernez Med-Amine", email: "ernez@example.com" },
-  { id: 2, name: "ernez mohamed amine", email: "ernezmohamedamine94ssss7@gmail.com" },
-  { id: 3, name: "John Doe", email: "john@example.com" },
-  { id: 4, name: "Jane Smith", email: "jane@example.com" },
-];
+type UserData = {
+  id: number;
+  name: string;
+  email: string;
+  created_at: string;
+  updated_at: string;
+};
 
 export default function TaskEditModal({ taskId, isOpen, onClose }: Props) {
   const [task, setTask] = useState<Task | null>(null);
@@ -35,6 +37,7 @@ export default function TaskEditModal({ taskId, isOpen, onClose }: Props) {
 
   const { mutate: updateTask, isPending: isUpdating } = useUpdateTask();
   const { mutate: assignTask, isPending: isAssigning } = useAssignTask();
+  const { data: availableUsers = [], isLoading: usersLoading, error: usersError } = useUsers();
 
   useEffect(() => {
     if (!isOpen || !taskId) return;
@@ -326,20 +329,35 @@ export default function TaskEditModal({ taskId, isOpen, onClose }: Props) {
                       </button>
 
                       {showAssignDropdown && (
-                        <div className="absolute top-full mt-2 w-full bg-[var(--card)] border border-[var(--color-border)] rounded-lg shadow-xl z-10 overflow-hidden">
-                          {AVAILABLE_USERS.map((user) => (
-                            <button
-                              key={user.id}
-                              onClick={() => handleAssignUser(user.id)}
-                              disabled={isAssigning}
-                              className="w-full px-4 py-3 text-left hover:bg-accent/10 border-b border-[var(--color-border)] last:border-b-0 transition-colors disabled:opacity-50 flex flex-col"
-                            >
-                              <p className="text-sm font-semibold text-[var(--color-foreground)]">
-                                {user.name}
-                              </p>
-                              <p className="text-xs text-[var(--color-muted)]">{user.email}</p>
-                            </button>
-                          ))}
+                        <div className="absolute top-full mt-2 w-full bg-[var(--card)] border border-[var(--color-border)] rounded-lg shadow-xl z-10 overflow-hidden max-h-64 overflow-y-auto">
+                          {usersLoading ? (
+                            <div className="p-4 text-center text-[var(--color-muted)]">
+                              <div className="w-4 h-4 border-2 border-accent/20 border-t-accent rounded-full animate-spin mx-auto"></div>
+                              <p className="text-xs mt-2">Loading users...</p>
+                            </div>
+                          ) : usersError ? (
+                            <div className="p-4 text-center text-red-500 text-xs">
+                              Failed to load users
+                            </div>
+                          ) : availableUsers.length === 0 ? (
+                            <div className="p-4 text-center text-[var(--color-muted)] text-xs">
+                              No users available
+                            </div>
+                          ) : (
+                            availableUsers.map((user: UserData) => (
+                              <button
+                                key={user.id}
+                                onClick={() => handleAssignUser(user.id)}
+                                disabled={isAssigning}
+                                className="w-full px-4 py-3 text-left hover:bg-accent/10 border-b border-[var(--color-border)] last:border-b-0 transition-colors disabled:opacity-50 flex flex-col"
+                              >
+                                <p className="text-sm font-semibold text-[var(--color-foreground)]">
+                                  {user.name}
+                                </p>
+                                <p className="text-xs text-[var(--color-muted)]">{user.email}</p>
+                              </button>
+                            ))
+                          )}
                         </div>
                       )}
                     </div>

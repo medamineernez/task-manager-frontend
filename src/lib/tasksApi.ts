@@ -88,4 +88,15 @@ export const apiGetTasksPerMonth = async () => {
     throw error;
   }
 };
+
+export const apiGetUsers = async () => {
+  try {
+    const response = await axios.get("/api/users");
+    console.log("✅ Users fetched successfully:", response.data);
+    return response.data.data;
+  } catch (error) {
+    console.error("❌ Failed to fetch users:", error);
+    throw error;
+  }
+};
   
